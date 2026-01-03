@@ -48,15 +48,23 @@
             <t t-if="state.response">
                 <div class="mb-3">
                     <label class="form-label">AI Response</label>
-                    <div class="p-2 border bg-light text-wrap" style="min-height: 50px;">
+                    <div class="p-2 border bg-light text-wrap" style="min-height: 50px; user-select: text; -webkit-user-select: text; cursor: text;">
                         <t t-out="formattedResponse"/>
                     </div>
                 </div>
-                <button 
-                    class="btn btn-secondary w-100" 
-                    t-on-click="insertIntoCell">
-                    Insert into Active Cell
-                </button>
+                <div class="d-flex gap-2">
+                    <button 
+                        class="btn btn-secondary flex-grow-1" 
+                        t-on-click="insertIntoCell">
+                        Insert into Cell
+                    </button>
+                    <button 
+                        class="btn btn-outline-secondary flex-grow-1" 
+                        t-on-click="copyToClipboard"
+                        title="Copy to clipboard">
+                        <i class="fa fa-copy me-1"/> Copy
+                    </button>
+                </div>
             </t>
         </div>
     </t>

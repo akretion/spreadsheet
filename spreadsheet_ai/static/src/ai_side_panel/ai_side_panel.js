@@ -167,6 +167,16 @@ export class AISidePanel extends Component {
         await this._callAI(prompt);
     }
 
+    async copyToClipboard() {
+        if (!this.state.response) return;
+        try {
+            await navigator.clipboard.writeText(this.state.response);
+            // We could add a "Copied!" toast here if we wanted to be fancy
+        } catch (err) {
+            console.error("Failed to copy text: ", err);
+        }
+    }
+
     insertIntoCell() {
         const sheetId = this.env.model.getters.getActiveSheetId();
         const { col, row } = this.env.model.getters.getActivePosition();
