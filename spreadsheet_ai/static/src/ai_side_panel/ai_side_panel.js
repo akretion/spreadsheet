@@ -19,7 +19,63 @@ export class AISidePanel extends Component {
         });
     }
 
+    get selection() {
+        const sheetId = this.env.model.getters.getActiveSheetId();
+        const zones = this.env.model.getters.getSelectedZones();
+        
+        if (zones.length === 0) {
+             return { description: _t("No Selection"), content: "" };
+        }
+
+        // Check if single cell
+        const isSingleCell = zones.length === 1 && 
+                             zones[0].left === zones[0].right && 
+                             zones[0].top === zones[0].bottom;
+        
+        if (isSingleCell) {
+             const activeCell = this.env.model.getters.getActiveCell();
+             const content = activeCell ? activeCell.content : "";
+             // Try to get XC if available, otherwise just say Active Cell
+             let xc = "";
+             try {
+                xc = this.env.model.getters.getActiveCellXC();
+             } catch (e) { }
+             
+             return { 
+                 description: xc ? _t("Active Cell (%s)", xc) : _t("Active Cell"), 
+                 content: content 
+             };
+        }
+
+        // Multiple cells
+        let descriptions = [];
+        try {
+            descriptions = zones.map(z => this.env.model.getters.zoneToXC(sheetId, z));
+        } catch (e) {
+            descriptions = [_t("Selected Range")];
+        }
+        
+        const description = descriptions.join(", ");
+        
+        let contentRows = [];
+        for (const zone of zones) {
+             for (let row = zone.top; row <= zone.bottom; row++) {
+                let rowData = [];
+                for (let col = zone.left; col <= zone.right; col++) {
+                    const evaluated = this.env.model.getters.getEvaluatedCell({sheetId, col, row});
+                    let val = evaluated ? evaluated.formattedValue : "";
+                    if (val === undefined || val === null) val = "";
+                    rowData.push(val);
+                }
+                contentRows.push(rowData.join("\t"));
+             }
+        }
+        
+        return { description, content: contentRows.join("\n") };
+    }
+
     get activeCellValue() {
+        // Kept for backward compatibility with template
         const activeCell = this.env.model.getters.getActiveCell();
         return activeCell ? activeCell.content : "";
     }
@@ -59,8 +115,9 @@ export class AISidePanel extends Component {
 
     async onAskAI() {
         if (!this.state.prompt) return;
-        const cellValue = this.activeCellValue;
-        await this._callAI(this.state.prompt, cellValue);
+        // Use the smart selection content (range or single cell)
+        const selection = this.selection;
+        await this._callAI(this.state.prompt, selection.content);
     }
 
     async onGenerateFormula() {

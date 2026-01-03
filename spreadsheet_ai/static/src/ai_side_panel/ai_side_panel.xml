@@ -10,6 +10,10 @@
                     rows="4" 
                     t-model="state.prompt"
                     placeholder="e.g. Summarize the current cell..."/>
+                <div class="form-text text-muted" t-if="selection.description">
+                    <i class="fa fa-info-circle me-1"/>
+                    Context: <t t-esc="selection.description"/>
+                </div>
             </div>
             <div class="d-flex gap-2 mb-3">
                 <button 
