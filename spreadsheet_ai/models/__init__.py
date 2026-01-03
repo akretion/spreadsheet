@@ -1,1 +1,1 @@
-from . import ai_bridge
+from . import spreadsheet_ai

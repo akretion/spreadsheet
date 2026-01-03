@@ -33,9 +33,9 @@ export class AISidePanel extends Component {
         this.state.response = "";
         
         try {
-            console.log("Spreadsheet AI: Calling execute_spreadsheet_ai", { prompt, cellContent });
+            console.log("Spreadsheet AI: Calling execute_ai", { prompt, cellContent });
 
-            const result = await this.orm.call("ai.bridge", "execute_spreadsheet_ai", [], {
+            const result = await this.orm.call("spreadsheet.ai", "execute_ai", [], {
                 prompt: prompt,
                 cell_content: cellContent,
             });

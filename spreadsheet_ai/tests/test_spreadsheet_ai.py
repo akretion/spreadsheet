@@ -3,25 +3,16 @@
 
 from unittest import mock
 from odoo.tests.common import TransactionCase
+from odoo.exceptions import UserError
 
 class TestSpreadsheetAi(TransactionCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.bridge = cls.env["ai.bridge"].create({
-            "name": "Spreadsheet Gemini",
-            "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-            "usage": "spreadsheet",
-            "payload_type": "gemini",
-            "result_type": "text",
-            "result_kind": "immediate",
-            "api_key": "test_key",
-        })
+    def setUp(self):
+        super().setUp()
+        self.env['ir.config_parameter'].sudo().set_param('ai.google_key', 'test_key')
 
-    def test_execute_spreadsheet_ai(self):
+    def test_execute_ai(self):
         prompt = "Summarize this."
         cell_content = "Some value"
-        context = {"active_id": 1}
         
         # Mock Gemini response structure
         expected_response_json = {
@@ -37,21 +28,27 @@ class TestSpreadsheetAi(TransactionCase):
         with mock.patch("requests.post") as mock_post:
             mock_post.return_value = mock.Mock(
                 status_code=200,
+                ok=True,
                 json=lambda: expected_response_json
             )
-            mock_post.return_value.content = b'{"candidates": [{"content": {"parts": [{"text": "This is the summary."}]}}]}'
             
-            result = self.env["ai.bridge"].execute_spreadsheet_ai(
-                self.bridge.id, prompt, cell_content, context
-            )
+            result = self.env["spreadsheet.ai"].execute_ai(prompt, cell_content)
             
             mock_post.assert_called_once()
             
             # Check payload structure
             args, kwargs = mock_post.call_args
             payload = kwargs.get('json')
+            params = kwargs.get('params')
+            
+            self.assertEqual(params['key'], 'test_key')
             self.assertIn('contents', payload)
             self.assertEqual(payload['contents'][0]['parts'][0]['text'], f"{prompt}\n\nContext Cell Content:\n{cell_content}")
             
             # Check result
-            self.assertEqual(result, "This is the summary.")
+            self.assertEqual(result, {'text': "This is the summary."})
+
+    def test_missing_api_key(self):
+        self.env['ir.config_parameter'].sudo().set_param('ai.google_key', False)
+        with self.assertRaises(UserError):
+            self.env["spreadsheet.ai"].execute_ai("Test")

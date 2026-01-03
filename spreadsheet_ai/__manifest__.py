@@ -9,7 +9,6 @@
     "depends": [
         "spreadsheet",
         "spreadsheet_oca",
-        "ai_oca_bridge",
     ],
     "assets": {
         "spreadsheet.o_spreadsheet": [
@@ -17,10 +16,7 @@
             "spreadsheet_ai/static/src/**/*.xml",
         ],
     },
-    "data": [
-        "data/ai_bridge_data.xml",
-        "views/ai_bridge_views.xml",
-    ],
+    "data": [],
     "installable": True,
     "application": False,
 }
