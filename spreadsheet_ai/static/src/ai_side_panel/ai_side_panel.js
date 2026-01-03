@@ -1,6 +1,6 @@
 import * as spreadsheet from "@odoo/o-spreadsheet";
 import { _t } from "@web/core/l10n/translation";
-import { Component, useState } from "@odoo/owl";
+import { Component, useState, markup } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 const { sidePanelRegistry, topbarMenuRegistry } = spreadsheet.registries;
@@ -72,6 +72,35 @@ export class AISidePanel extends Component {
         }
         
         return { description, content: contentRows.join("\n") };
+    }
+
+    get formattedResponse() {
+        if (!this.state.response) return "";
+        let text = this.state.response;
+
+        // Basic escaping
+        text = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        // Bold (**text**)
+        text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+        
+        // Italic (*text*)
+        text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+        // Headers
+        text = text.replace(/^### (.*$)/gm, "<h5>$1</h5>");
+        text = text.replace(/^## (.*$)/gm, "<h4>$1</h4>");
+        text = text.replace(/^# (.*$)/gm, "<h3>$1</h3>");
+        
+        // Lists
+        text = text.replace(/^\s*-\s+(.*)$/gm, "<li>$1</li>");
+        // Wrap lists (simple heuristic: if we have <li>, wrap lines)
+        // This is tricky with simple regex, so just bullet points will do for now.
+        
+        // Newlines
+        text = text.replace(/\n/g, "<br/>");
+        
+        return markup(text);
     }
 
     get activeCellValue() {

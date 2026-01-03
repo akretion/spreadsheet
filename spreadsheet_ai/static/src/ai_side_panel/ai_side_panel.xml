@@ -48,8 +48,8 @@
             <t t-if="state.response">
                 <div class="mb-3">
                     <label class="form-label">AI Response</label>
-                    <div class="p-2 border bg-light text-wrap" style="min-height: 50px; white-space: pre-wrap;">
-                        <t t-esc="state.response"/>
+                    <div class="p-2 border bg-light text-wrap" style="min-height: 50px;">
+                        <t t-out="formattedResponse"/>
                     </div>
                 </div>
                 <button 
