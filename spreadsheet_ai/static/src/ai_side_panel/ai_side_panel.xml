@@ -11,17 +11,35 @@
                     t-model="state.prompt"
                     placeholder="e.g. Summarize the current cell..."/>
             </div>
-            <button 
-                class="btn btn-primary w-100 mb-3" 
-                t-on-click="onAskAI"
-                t-att-disabled="state.loading or !state.prompt">
-                <t t-if="state.loading">
-                    <i class="fa fa-spinner fa-spin me-1"/> Thinking...
-                </t>
-                <t t-else="">
-                    Ask AI
-                </t>
-            </button>
+            <div class="d-flex gap-2 mb-3">
+                <button 
+                    class="btn btn-primary flex-grow-1" 
+                    t-on-click="onAskAI"
+                    t-att-disabled="state.loading or !state.prompt">
+                    <t t-if="state.loading">
+                        <i class="fa fa-spinner fa-spin me-1"/> Thinking...
+                    </t>
+                    <t t-else="">
+                        Ask AI
+                    </t>
+                </button>
+                <button 
+                    class="btn btn-outline-primary flex-grow-1" 
+                    t-on-click="onGenerateFormula"
+                    t-att-disabled="state.loading or !state.prompt"
+                    title="Convert your text to a formula">
+                    <i class="fa fa-calculator me-1"/> Formula
+                </button>
+            </div>
+
+            <t t-if="isFormula(activeCellValue)">
+                <button 
+                    class="btn btn-info w-100 mb-3 text-white" 
+                    t-on-click="onExplainFormula"
+                    t-att-disabled="state.loading">
+                    <i class="fa fa-question-circle me-1"/> Explain Active Formula
+                </button>
+            </t>
             
             <t t-if="state.response">
                 <div class="mb-3">

@@ -19,20 +19,25 @@ export class AISidePanel extends Component {
         });
     }
 
-    async onAskAI() {
-        if (!this.state.prompt) return;
+    get activeCellValue() {
+        const activeCell = this.env.model.getters.getActiveCell();
+        return activeCell ? activeCell.content : "";
+    }
+
+    isFormula(value) {
+        return typeof value === "string" && value.startsWith("=");
+    }
+
+    async _callAI(prompt, cellContent = null) {
         this.state.loading = true;
         this.state.response = "";
         
         try {
-            const activeCell = this.env.model.getters.getActiveCell();
-            const cellValue = activeCell ? activeCell.content : "";
-            
-            console.log("Spreadsheet AI: Calling execute_spreadsheet_ai", { prompt: this.state.prompt, cellValue });
+            console.log("Spreadsheet AI: Calling execute_spreadsheet_ai", { prompt, cellContent });
 
             const result = await this.orm.call("ai.bridge", "execute_spreadsheet_ai", [], {
-                prompt: this.state.prompt,
-                cell_content: cellValue,
+                prompt: prompt,
+                cell_content: cellContent,
             });
             
             console.log("Spreadsheet AI: Result received", result);
@@ -50,6 +55,30 @@ export class AISidePanel extends Component {
         } finally {
             this.state.loading = false;
         }
+    }
+
+    async onAskAI() {
+        if (!this.state.prompt) return;
+        const cellValue = this.activeCellValue;
+        await this._callAI(this.state.prompt, cellValue);
+    }
+
+    async onGenerateFormula() {
+        if (!this.state.prompt) return;
+        const prompt = `Write an Odoo Spreadsheet formula for the following request. Return ONLY the formula text, starting with '='. Do not include any explanation or markdown formatting.\n\nRequest: ${this.state.prompt}`;
+        // We don't send cell content for generation to avoid confusing the model, unless context is needed? 
+        // Better to strictly follow the prompt.
+        await this._callAI(prompt);
+    }
+
+    async onExplainFormula() {
+        const cellValue = this.activeCellValue;
+        if (!this.isFormula(cellValue)) {
+            this.state.response = _t("The active cell does not contain a formula.");
+            return;
+        }
+        const prompt = `Explain the following Odoo Spreadsheet formula in simple terms:\n\n${cellValue}`;
+        await this._callAI(prompt);
     }
 
     insertIntoCell() {
