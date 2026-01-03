@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="spreadsheet_ai.AISidePanel">
+        <div class="o-ai-sidepanel p-3">
+            <div class="mb-3">
+                <label for="ai_prompt" class="form-label">Ask AI Assistant</label>
+                <textarea 
+                    class="form-control" 
+                    id="ai_prompt" 
+                    rows="4" 
+                    t-model="state.prompt"
+                    placeholder="e.g. Summarize the current cell..."/>
+            </div>
+            <button 
+                class="btn btn-primary w-100 mb-3" 
+                t-on-click="onAskAI"
+                t-att-disabled="state.loading or !state.prompt">
+                <t t-if="state.loading">
+                    <i class="fa fa-spinner fa-spin me-1"/> Thinking...
+                </t>
+                <t t-else="">
+                    Ask AI
+                </t>
+            </button>
+            
+            <t t-if="state.response">
+                <div class="mb-3">
+                    <label class="form-label">AI Response</label>
+                    <div class="p-2 border bg-light text-wrap" style="min-height: 50px; white-space: pre-wrap;">
+                        <t t-esc="state.response"/>
+                    </div>
+                </div>
+                <button 
+                    class="btn btn-secondary w-100" 
+                    t-on-click="insertIntoCell">
+                    Insert into Active Cell
+                </button>
+            </t>
+        </div>
+    </t>
+</templates>
