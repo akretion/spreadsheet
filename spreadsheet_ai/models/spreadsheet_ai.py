@@ -4,6 +4,7 @@
 import requests
 import json
 import logging
+import os
 from odoo import models, api, _
 from odoo.exceptions import UserError
 
@@ -17,7 +18,10 @@ class SpreadsheetAI(models.Model):
     def execute_ai(self, prompt, cell_content=None):
         api_key = self.env['ir.config_parameter'].sudo().get_param('ai.google_key')
         if not api_key:
-            raise UserError(_("Google AI API key is not configured. Please set 'ai.google_key' in System Parameters."))
+            api_key = os.environ.get('GEMINI_API_KEY')
+        
+        if not api_key:
+            raise UserError(_("Google AI API key is not configured. Please set 'ai.google_key' in System Parameters or GEMINI_API_KEY environment variable."))
 
         url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
         

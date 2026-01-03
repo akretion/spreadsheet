@@ -50,5 +50,37 @@ class TestSpreadsheetAi(TransactionCase):
 
     def test_missing_api_key(self):
         self.env['ir.config_parameter'].sudo().set_param('ai.google_key', False)
-        with self.assertRaises(UserError):
-            self.env["spreadsheet.ai"].execute_ai("Test")
+        # Ensure env var is also missing
+        with mock.patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(UserError):
+                self.env["spreadsheet.ai"].execute_ai("Test")
+
+    def test_env_var_fallback(self):
+        self.env['ir.config_parameter'].sudo().set_param('ai.google_key', False)
+        
+        expected_response_json = {
+            'candidates': [{
+                'content': {
+                    'parts': [{
+                        'text': 'Env var works.'
+                    }]
+                }
+            }]
+        }
+        
+        with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "env_key"}), \
+             mock.patch("requests.post") as mock_post:
+            
+            mock_post.return_value = mock.Mock(
+                status_code=200,
+                ok=True,
+                json=lambda: expected_response_json
+            )
+            
+            result = self.env["spreadsheet.ai"].execute_ai("Test")
+            
+            # Check if env key was used
+            args, kwargs = mock_post.call_args
+            params = kwargs.get('params')
+            self.assertEqual(params['key'], 'env_key')
+            self.assertEqual(result, {'text': "Env var works."})
